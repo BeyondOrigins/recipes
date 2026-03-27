@@ -8,14 +8,30 @@
 import SwiftUI
 
 struct ContentView: View {
+    @StateObject private var viewModel = MainViewModel()
+    
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        if viewModel.isSignedIn && !viewModel.currentUserId.isEmpty {
+            TabView {
+                AccountView(userId: viewModel.currentUserId)
+                    .tabItem {
+                        Label("Account", systemImage: "person.circle")
+                    }
+            }
+            
         }
-        .padding()
+        else {
+            TabView {
+                        LoginView()
+                            .tabItem {
+                                Label("Login", systemImage: "person.circle")
+                            }
+                        RegisterView()
+                            .tabItem {
+                                Label("Register", systemImage: "person.badge.plus")
+                            }
+                    }
+        }
     }
 }
 
