@@ -32,7 +32,94 @@ struct ProfileView : View {
     }
     
     var body : some View {
-        Text("Profile")
+        VStack {
+            if let user = viewModel.user {
+                profile()
+                    .navigationTitle(user.username)
+            } else {
+                VStack {
+                    if currentUserProfile {
+                        Button("Log Out") {
+                            do {
+                                try Auth.auth().signOut()
+                            } catch {}
+                        }
+                        .tint(.pink)
+                        .padding(.top)
+                        
+                        Button("Remove profile") {
+                            guard let currentUser = Auth.auth().currentUser else {
+                                return
+                            }
+                            currentUser.delete()
+                            do {
+                                try Auth.auth().signOut()
+                            } catch {}
+                            Utils.db.collection("users").document(userId).delete()
+                        }
+                    }
+                }
+                .navigationTitle("Profile")
+            }
+        }
+        .onAppear {
+            viewModel.fetchUser(userId: userId)
+        }
+    }
+    
+    @ViewBuilder
+    private func profile(user: User) -> some View {
+        VStack(alignment: .leading) {
+            Image(systemName: "person.circle")
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(width: 120, height: 120)
+                .foregroundColor(.green)
+                .padding()
+
+            Text("Username: \(user.username)")
+                .padding()
+
+            Text("Email: \(user.email)")
+                .padding()
+
+            Text("Member Since: \(Date(timeIntervalSince1970: user.joined).formatted(date: .abbreviated, time: .shortened))")
+                .padding()
+
+            HStack {
+                Button("Log Out") {
+                    do {
+                        try Auth.auth().signOut()
+                    } catch {}
+                }
+                .tint(.pink)
+                .padding()
+
+                Spacer()
+
+                Button("Remove Profile") {
+                    guard let currentUser = Auth.auth().currentUser else {
+                        return
+                    }
+
+                    currentUser.delete()
+                    do {
+                        try Auth.auth().signOut()
+                    } catch {}
+                    Utils.db.collection("users").document(userId).delete()
+                }
+                .tint(.red)
+                .padding()
+            }
+
+            Form {
+                ForEach(posts) { post in
+                    RecipeView(userId: userId, recipe: post)
+                }
+            }
+
+            Spacer()
+        }
     }
     
     private var posts: [Recipe] {
