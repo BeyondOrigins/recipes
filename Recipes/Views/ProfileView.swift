@@ -34,7 +34,7 @@ struct ProfileView : View {
     var body : some View {
         VStack {
             if let user = viewModel.user {
-                profile()
+                profile(user: user)
                     .navigationTitle(user.username)
             } else {
                 VStack {
