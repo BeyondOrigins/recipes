@@ -85,13 +85,18 @@ struct RecipeView: View {
     
     @ViewBuilder
     private func noteDetails(note: RecipeCloudNote) -> some View {
-        ReactionView(
-            likes: likes,
-            onImageTap: {
-                viewModel.likeNote(note: note)
-            },
-            onTextTap: {}
-        )
+        HStack {
+            Text(note.comment)
+            Spacer()
+            ReactionView(
+                likes: likes,
+                onImageTap: {
+                    viewModel.likeNote(note: note)
+                },
+                onTextTap: {}
+            )
+        }
+        
     }
     
     @ViewBuilder
