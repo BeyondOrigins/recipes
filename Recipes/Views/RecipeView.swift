@@ -39,6 +39,48 @@ struct RecipeView: View {
         .contextMenu {
             buttons()
         }
+        .sheet(isPresented: $viewModel.showingWatchRecipeView) {
+            WatchRecipeView(userId: userId, recipe: recipe)
+        }
+        .sheet(isPresented: $viewModel.showingCreatorProfile) {
+            ProfileView(userId: recipe.createdById)
+        }
+        .sheet(isPresented: $viewModel.showingEditRecipeView) {
+            EditRecipeView(
+                recipeOptional: recipe, newRecipePresented: $viewModel.showingEditRecipeView
+            )
+        }
+        .alert("Remove \(recipe.title) from my recipes?", isPresented: $viewModel.showingRemoveFromMyRecipesAlert) {
+            Button("Ok") {
+                Utils.db.collection("users").document(userId).collection("recipes").document(recipe.id).delete()
+            }
+            Button("Cancel") {}
+        }
+        .alert("Remove \(recipe.title) from Recipe cloud?", isPresented: $viewModel.showingRemoveFromRecipeCloudAlert) {
+            if let note = recipe.getNote(notes: notes) {
+                if note.authorId == userId {
+                    Button("Ok") {
+                        Utils.db.collection("recipeCloudNotes").document(recipe.id).delete()
+                    }
+                }
+            }
+            Button("Cancel") {}
+        }
+        .alert("Publish \(recipe.title)", isPresented: $viewModel.showingShareWithRecipeCloudAlert) {
+            TextField("Comment", text: $viewModel.comment)
+                .textFieldStyle(DefaultTextFieldStyle())
+            Button("Create note") {
+                let note = RecipeCloudNote(
+                    id: recipe.id,
+                    authorId: userId,
+                    recipe: recipe,
+                    comment: viewModel.comment,
+                    createdAt: Date().timeIntervalSince1970
+                )
+                Utils.db.collection("recipeCloudNotes").document(note.id).setData(note.asDictionary())
+            }
+            Button("Cancel") {}
+        }
     }
     
     @ViewBuilder

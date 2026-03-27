@@ -27,7 +27,7 @@ struct WatchRecipeView : View {
                 .foregroundColor(.secondary)
             Form {
                 details()
-//                ingredients()
+                ingredients()
                 recipeSteps()
                 images()
             }
@@ -56,12 +56,11 @@ struct WatchRecipeView : View {
     @ViewBuilder
     private func ingredients() -> some View {
         Section("Ingredients") {
-            ForEach(recipe.ingredients) {
-                ingredient in
+            ForEach(recipe.ingredients) { ingredient in
                 HStack {
                     Text("\(ingredient.title)")
                     Spacer()
-                    Text("\(ingredient.quantity)\(Utils.foodQuantityType[ingredient.foodQuantityType].lowercased())")
+                    Text("\(ingredient.quantity)\(Utils.foodQuantityType[ingredient.foodQualityType].lowercased())")
                         .foregroundColor(.secondary)
                 }
             }
